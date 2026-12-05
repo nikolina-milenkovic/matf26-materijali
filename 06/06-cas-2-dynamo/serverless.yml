@@ -7,14 +7,19 @@ provider:
   runtime: nodejs20.x
   region: us-east-1
   stage: local
+  environment:
+    TABLE_NAME: todos-${sls:stage}
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:PutItem
+            - dynamodb:Scan
+          Resource: !GetAtt TodosTable.Arn
 
 plugins:
   - serverless-localstack
-
-package:
-  patterns:
-    - "!**"
-    - ./functions/**.js
 
 custom:
   localstack:
@@ -39,17 +44,15 @@ functions:
           method: get
 
 resources:
-    Resources:
-      ToDoTable:
-        Type: AWS::DynamoDB::Table
-        Properties:
-          TableName: todoTable
-          BillingMode: PAY_PER_REQUEST
-          AttributeDefinitions:
-            - AttributeName: id
-              AttributeType: S
-          KeySchema:
-            - AttributeName: id
-              KeyType: HASH
-
-
+  Resources:
+    TodosTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: todos-${sls:stage}
+        AttributeDefinitions:
+          - AttributeName: id
+            AttributeType: S
+        KeySchema:
+          - AttributeName: id
+            KeyType: HASH
+        BillingMode: PAY_PER_REQUEST

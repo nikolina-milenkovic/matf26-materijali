@@ -1,11 +1,16 @@
-const handler = async (event) => {
-  console.log("listTodos called");
-  console.log("Query params:", event.queryStringParameters ?? {});
+import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import { DynamoDBDocumentClient, ScanCommand } from "@aws-sdk/lib-dynamodb";
+
+const db = DynamoDBDocumentClient.from(new DynamoDBClient());
+
+const handler = async () => {
+  const result = await db.send(new ScanCommand({ TableName: process.env.TABLE_NAME }));
+
+  console.log("Found todos:", result.Items.length);
 
   return {
     statusCode: 200,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message: "listTodos called, nothing read yet", todos: [] }),
+    body: JSON.stringify(result.Items),
   };
 };
 

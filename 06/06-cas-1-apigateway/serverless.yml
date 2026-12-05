@@ -1,4 +1,4 @@
-service: hello-world
+service: chargers-api
 
 frameworkVersion: "3"
 

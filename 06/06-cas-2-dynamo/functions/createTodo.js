@@ -1,33 +1,20 @@
-import { DynamoDBClient, PutItemCommand } from "@aws-sdk/client-dynamodb";
-import { DynamoDBDocumentClient, PutCommand } from "@aws-sdk/lib-dynamodb"
+import { randomUUID } from "node:crypto";
+import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import { DynamoDBDocumentClient, PutCommand } from "@aws-sdk/lib-dynamodb";
 
-const client = new DynamoDBClient();
-const docClient = DynamoDBDocumentClient.from(client)
+const db = DynamoDBDocumentClient.from(new DynamoDBClient());
 
 const handler = async (event) => {
-  console.log("createTodo called");
-  console.log("Body:", event.body ?? null);
+  console.log("Body:", event.body);
 
-  const body = JSON.parse(event.body ?? "{}");
+  const { title } = JSON.parse(event.body);
+  const todo = { id: randomUUID(), title, done: false };
 
-  const todo = {
-    id: crypto.randomUUID()
-    description: body.description ?? null,
-    done: false
-  };
-
-  await docClient.send(
-    new PutCommand({
-      TableName: "todoTable",
-      Item: todo,
-    }),
-  );
-
+  await db.send(new PutCommand({ TableName: process.env.TABLE_NAME, Item: todo }));
 
   return {
     statusCode: 201,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message: "createTodo called, nothing saved yet" }),
+    body: JSON.stringify(todo),
   };
 };
 

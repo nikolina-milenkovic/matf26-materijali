@@ -7,8 +7,8 @@ A small todo app. The user sends HTTP requests to **API Gateway**, which starts 
 
 ![Architecture: User → API Gateway (HTTP API) → createTodo / listTodos → DynamoDB table](docs/architecture.png)
 
-The dashed lines are what we build in this part. In the starter, the Lambdas only log the request and
-return a placeholder response. There is no table yet.
+The dashed lines are what this part adds to the starter: the table, and the Lambdas reading and writing
+it.
 
 <details>
 <summary>The same diagram as text</summary>

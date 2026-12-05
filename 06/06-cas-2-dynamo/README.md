@@ -1,18 +1,17 @@
-# Todo API: starter for Part 2 (DynamoDB)
+# Todo API with DynamoDB
 
 A small todo app: an **HTTP API** in API Gateway with two routes, each connected to its own **Lambda**.
-In this starter the Lambdas only log the request and return a placeholder. During the lecture we add a
-**DynamoDB** table and make `createTodo` save todos and `listTodos` read them.
+`createTodo` saves a todo to a **DynamoDB** table, and `listTodos` reads all todos from it.
 
 Everything runs on **[MiniStack](https://github.com/ministackorg/ministack)**, a free local AWS emulator
 in Docker, and is deployed with **Serverless Framework v3**. Nothing goes to a real AWS account.
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the diagram and the goal of this part.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the diagram.
 
-| Route | Lambda | Starter behaviour |
+| Route | Lambda | What it does |
 |---|---|---|
-| `POST /todos` | `createTodo` | Logs the body, returns `201` and a message |
-| `GET /todos` | `listTodos` | Logs the query params, returns an empty list |
+| `POST /todos` | `createTodo` | Saves `{ id, title, done }` with `PutItem`, returns `201` and the todo |
+| `GET /todos` | `listTodos` | Reads all todos with `Scan`, returns them as a JSON array |
 
 ## Prerequisites
 
@@ -63,11 +62,11 @@ curl -X POST "$API/todos" \
 curl "$API/todos"
 ```
 
-Responses in the starter:
+Responses:
 
 ```
-{"message":"createTodo called, nothing saved yet"}
-{"message":"listTodos called, nothing read yet","todos":[]}
+{"id":"59633f63-a6a9-42dc-863a-68a215c379cb","title":"Buy milk","done":false}
+[{"id":"59633f63-a6a9-42dc-863a-68a215c379cb","title":"Buy milk","done":false}]
 ```
 
 ## Seeing what the Lambdas print
@@ -78,8 +77,8 @@ Responses in the starter:
 ```
 
 ```
-createTodo called
-Body: {"title":"Buy milk"}
+INFO	Body: {"title":"Buy milk"}
+INFO	Found todos: 1
 ```
 
 The same logs are in StackDeck: http://localhost:4577 → **CloudWatch** →
@@ -90,7 +89,7 @@ The same logs are in StackDeck: http://localhost:4577 → **CloudWatch** →
 http://localhost:4577 looks like the AWS Console. In this part the most useful pages are:
 
 - **API Gateway** → `local-todo-api`: the two routes
-- **DynamoDB**: empty in the starter. The `todos-local` table appears here once we add it.
+- **DynamoDB** → `todos-local`: the table and the saved items
 - **CloudFormation**: the `todo-api-local` stack
 - **CloudWatch**: the Lambda logs
 
@@ -126,14 +125,14 @@ $env:PATH = "$PWD\bin;$env:PATH"
 
 ```
 ├── functions/
-│   ├── createTodo.js       # POST /todos  (starter: logs the body)
-│   └── listTodos.js        # GET  /todos  (starter: logs the query params)
+│   ├── createTodo.js       # POST /todos  PutItem into the table
+│   └── listTodos.js        # GET  /todos  Scan the table
 ├── docs/
 │   ├── architecture.png    # diagram used in ARCHITECTURE.md
 │   └── architecture.py     # source of the diagram
-├── serverless.yml          # functions + httpApi routes
-├── package.json            # serverless@3.40.0 + serverless-localstack, npm scripts
-├── docker-compose.yml      # ministack (with dynamodb enabled), stackdeck, node (used by bin/)
+├── serverless.yml          # functions, httpApi routes, IAM permissions, DynamoDB table
+├── package.json            # AWS SDK (dependencies), serverless + serverless-localstack (devDependencies)
+├── docker-compose.yml      # ministack (with dynamodb), stackdeck, node (used by bin/)
 └── bin/                    # node/npm/npx/sls wrappers
 ```
 
@@ -141,8 +140,19 @@ $env:PATH = "$PWD\bin;$env:PATH"
 
 - Each function in `serverless.yml` has an `httpApi` event. Serverless turns them into one API Gateway
   HTTP API with two routes.
+- The table is defined in `resources:` as plain CloudFormation (`AWS::DynamoDB::Table`, partition key
+  `id`). Serverless doesn't create tables by itself.
+- `provider.iam.role.statements` lets the Lambdas call `dynamodb:PutItem` and `dynamodb:Scan` on that
+  table, and only that. Without it, the calls fail with `AccessDeniedException` on real AWS.
+- `provider.environment.TABLE_NAME` passes the table name to the code as `process.env.TABLE_NAME`.
+- The code talks to DynamoDB with the AWS SDK v3. We install it like any npm package:
+  `npm install @aws-sdk/client-dynamodb @aws-sdk/lib-dynamodb`. It goes into `dependencies`, while the
+  tools (`serverless`, `serverless-localstack`) are in `devDependencies`.
+- `serverless deploy` zips the project with the `dependencies` from `node_modules`, and leaves out the
+  `devDependencies`. The zip is about 3 MB. (Real AWS Lambda already has the SDK built in, but MiniStack
+  doesn't, so we bring our own. It works the same on both.)
 - **MiniStack** emulates AWS on port 4566. It runs only the services in `SERVICES` in
-  `docker-compose.yml`, and `dynamodb` is already on that list for this part.
+  `docker-compose.yml`.
 - **serverless-localstack** sends the `local` stage's AWS calls to MiniStack instead of real AWS.
 - MiniStack keeps everything in memory. After `docker compose down`, start it again and run
   `npm run deploy`. Data in DynamoDB is lost too.
@@ -164,4 +174,5 @@ docker compose down
 | `NoSuchBucket` when calling the API | You used the `.localstack.cloud` URL. Use the URLs from `npm run url` |
 | `{"message":"Not Found"}` | Wrong API ID (MiniStack was restarted) or wrong path. Run `npm run url` again |
 | Linux: `EACCES: permission denied` when writing files | The containers run as user `node` (uid 1000). If your uid differs (`id -u`), change `user: node` in `docker-compose.yml` to `user: "<your uid>:<your gid>"` |
+| `Cannot find package '@aws-sdk/client-dynamodb'` | The SDK isn't in the zip. Run `npm install`, check that `@aws-sdk/client-dynamodb` and `@aws-sdk/lib-dynamodb` are under `dependencies` (not `devDependencies`) in `package.json`, then `npm run deploy` |
 | Serverless prints deprecation warnings | Expected: Serverless v3 is no longer updated. They're harmless |

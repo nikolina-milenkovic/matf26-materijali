@@ -2,10 +2,12 @@
   "name": "hello-world-lambda",
   "version": "1.0.0",
   "private": true,
-  "description": "Hello-world AWS Lambda deployed with Serverless Framework v3 to a local MiniStack emulator",
+  "description": "Chargers API: API Gateway (HTTP API) + three Lambda functions, deployed with Serverless Framework v3 to a local MiniStack emulator",
   "scripts": {
     "deploy": "serverless deploy --stage local",
-    "invoke": "serverless invoke --function helloworld --stage local",
+    "url": "serverless info --stage local | sed -n 's#^ *\\([A-Z]*\\) - https://\\([a-f0-9]*\\)\\.execute-api\\.localhost\\.localstack\\.cloud:4566\\(.*\\)#\\1 http://\\2.execute-api.localhost:4566\\3#p'",
+    "invoke": "serverless invoke --stage local --function",
+    "logs": "serverless logs --stage local --function",
     "info": "serverless info --stage local",
     "remove": "serverless remove --stage local"
   },
