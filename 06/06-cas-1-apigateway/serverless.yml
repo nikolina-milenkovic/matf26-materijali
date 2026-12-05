@@ -24,5 +24,21 @@ custom:
     edgePort: 4566
 
 functions:
-  helloworld:
-    handler: functions/helloworld.handler
+  getCharger:
+    handler: functions/getCharger.handler
+    events:
+      - httpApi:
+          path: /chargers/{id}
+          method: get
+  createCharger:
+    handler: functions/createCharger.handler
+    events:
+      - httpApi:
+          path: /chargers
+          method: post
+  listCharger:
+    handler: functions/listCharger.handler
+    events:
+      - httpApi:
+          path: /chargers
+          method: get
