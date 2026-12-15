@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MATF shop</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1>MATF shop</h1>
+
+    <form id="search">
+      <select id="category">
+        <option value="">All categories</option>
+        <option value="groceries">Groceries</option>
+        <option value="laptops">Laptops</option>
+        <option value="smartphones">Smartphones</option>
+      </select>
+      <input id="maxPrice" type="number" min="0" step="0.01" placeholder="Max price" />
+      <button>Search</button>
+    </form>
+
+    <p id="status"></p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Category</th>
+          <th>Price</th>
+        </tr>
+      </thead>
+      <tbody id="products"></tbody>
+    </table>
+
+    <script src="app.js"></script>
+  </body>
+</html>
