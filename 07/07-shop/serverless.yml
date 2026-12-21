@@ -15,17 +15,27 @@ provider:
         - http://products-web-${sls:stage}.s3-website.localhost:4566
       allowedMethods:
         - GET
+  httpApi:
+    cors:
+      allowedOrigins:
+        - http://products-web-${sls:stage}.s3-website.localhost:4566
+      allowedMethods:
+        - GET
   iam:
     role:
       statements:
         - Effect: Allow
           Action:
+            - dynamodb:BatchWriteItem
+            - dynamodb:GetItem
+            - dynamodb:Query
             - dynamodb:Scan
             - dynamodb:BatchWriteItem
             - dynamodb:GetItem
             - dynamodb:Query
           Resource:
             - !GetAtt ProductsTable.Arn
+            - !Join ["/", [!GetAtt ProductsTable.Arn, "index", "*"]]
             - !Join ["/", [!GetAtt ProductsTable.Arn, "index", "*"]]
 
 plugins:
@@ -67,6 +77,8 @@ resources:
             AttributeType: S
           - AttributeName: productId
             AttributeType: S
+          - AttributeName: price
+            AttributeType: N
           - AttributeName: price
             AttributeType: N
         KeySchema:

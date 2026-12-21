@@ -20,6 +20,7 @@ const handler = async () => {
   console.log("Seeded products:", products.length);
 
   return { seeded: products.length };
+  return { seeded: products.length };
 };
 
 export { handler };
