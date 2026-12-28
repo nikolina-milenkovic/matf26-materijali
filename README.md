@@ -1,3 +1,11 @@
+## Automatsko pokretanje aplikacije
+
+**Za automatsko pokretanje kompletne aplikacije potrebno je u treminalu pokrenuti sledecu komandu:**
+
+```bash
+./start.sh
+```
+
 ## Pokretanje projekta u terminalu
 
 1. **Pokretanje MiniStack-a i StackDeck-a:**
