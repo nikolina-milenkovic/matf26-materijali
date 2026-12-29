@@ -87,6 +87,8 @@ resources:
             AttributeType: S
           - AttributeName: town
             AttributeType: S
+          - AttributeName: verifiedStatus
+            AttributeType: S
         KeySchema:
           - AttributeName: chargerId
             KeyType: HASH
@@ -95,6 +97,14 @@ resources:
             KeySchema: 
               - AttributeName: town
                 KeyType: HASH
+            Projection:
+              ProjectionType: ALL
+          - IndexName: TownVerifiedIndex
+            KeySchema:
+              - AttributeName: town
+                KeyType: HASH
+              - AttributeName: verifiedStatus
+                KeyType: RANGE
             Projection:
               ProjectionType: ALL
         BillingMode: PAY_PER_REQUEST

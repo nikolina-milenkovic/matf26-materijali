@@ -14,6 +14,12 @@ def handler(event, context):
     if not town:
         return json_response(400, {"error": "Add ?town= <town name> to the address, for example ?town=Beograd"})
 
-    result = table.query(IndexName="TownIndex", KeyConditionExpression=Key("town").eq(town))
+    verified_only = (event.get("queryStringParameters") or {}).get("verified") == "true"
+
+    if verified_only:
+        result = table.query(IndexName="TownVerifiedIndex", KeyConditionExpression=(Key("town").eq(town) & Key("verifiedStatus").eq("verified")))
+    else:
+        result = table.query(IndexName="TownIndex", KeyConditionExpression=Key("town").eq(town))
+        
     print(f"Town {town!r} Count: {result['Count']}, ScannedCount: {result['ScannedCount']}")
     return json_response(200, {"town": town, "count": result["Count"], "chargers": result["Items"]})

@@ -23,6 +23,7 @@ h1 {
 
 form {
   display: flex;
+  align-items: center;
   gap: 0.5rem;
 }
 
@@ -50,4 +51,39 @@ footer {
   padding: 0.5rem 1rem;
   font-size: 0.85rem;
   text-align: center;
+}
+
+.map-legend {
+  background: white;
+  padding: 10px;
+  border-radius: 5px;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-circle {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.custom-marker {
+  background: transparent;
+  border: none;
+}
+
+.custom-marker div {
+  width: 25px;
+  height: 25px;
+  border-radius: 50% 50% 50% 0;
+  background-color: gray;
+  border: 2px solid white;
+  transform: rotate(-45deg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }

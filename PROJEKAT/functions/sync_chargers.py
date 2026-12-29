@@ -31,6 +31,13 @@ def to_item(charger):
     # Hint: DynamoDB refuses an empty string as an index key.
     
     address = charger.get("AddressInfo") or {}
+    is_verified = charger.get("IsRecentlyVerified")
+    if is_verified is True:
+        verified_status = "verified"
+    elif is_verified is False:
+        verified_status = "not-verified"
+    else:
+        verified_status = "unknown"
     item = {
         "chargerId": str(charger["ID"]),
         "town": town_from_address(charger["AddressInfo"]),
@@ -41,7 +48,9 @@ def to_item(charger):
         "latitude": Decimal(str(address["Latitude"])),
         "longitude": Decimal(str(address["Longitude"])),
         "numberOfPoints": charger.get("NumberOfPoints"),
-        "isRecentlyVerified": charger.get("IsRecentlyVerified")
+        "isRecentlyVerified": charger.get("IsRecentlyVerified"),
+        "verifiedStatus": verified_status
+        
     }
 
     return {key: value for key, value in item.items() if value not in (None, "")}
